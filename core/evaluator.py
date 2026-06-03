@@ -87,3 +87,28 @@ def evaluate_vector_field(expression_u, expression_v, x_min, x_max, y_min, y_max
     V_normalized = V / magnitude
 
     return X, Y, U_normalized, V_normalized
+
+def evaluate_parametric_2d(expression_x, expression_y, t_min, t_max, points, parameter_values=None):
+    if parameter_values is None:
+        parameter_values = {}
+
+    t = sp.Symbol("t")
+
+    t_values = np.linspace(t_min, t_max, points)
+
+    expression_x = expression_x.subs(parameter_values)
+    expression_y = expression_y.subs(parameter_values)
+
+    function_x = sp.lambdify(t, expression_x, modules=["numpy"])
+    function_y = sp.lambdify(t, expression_y, modules=["numpy"])
+
+    x_values = function_x(t_values)
+    y_values = function_y(t_values)
+
+    if np.isscalar(x_values):
+        x_values = np.full_like(t_values, x_values, dtype=float)
+
+    if np.isscalar(y_values):
+        y_values = np.full_like(t_values, y_values, dtype=float)
+
+    return t_values, x_values, y_values

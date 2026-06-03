@@ -6,6 +6,7 @@ from core.evaluator import (
     evaluate_2d_function,
     evaluate_surface_3d,
     evaluate_vector_field,
+    evaluate_parametric_2d,
 )
 from core.constants import (
     DEFAULT_X_MIN,
@@ -19,6 +20,7 @@ from core.constants import (
 from plots.plot_2d import create_2d_plot
 from plots.plot_3d import create_surface_3d_plot
 from plots.plot_vector_field import create_vector_field_plot
+from plots.plot_parametric import create_parametric_2d_plot
 
 
 st.set_page_config(
@@ -30,15 +32,14 @@ st.set_page_config(
 st.title("Lab Graph")
 st.subheader("Laboratorio visual de gráficas matemáticas")
 
-st.write(
-    "Newton Lab Systems"
-)
+st.write("Newton Lab Systems")
 
 
 mode = st.sidebar.selectbox(
     "Modo de visualización",
     [
         "Función 2D: y = f(x)",
+        "Curva paramétrica 2D: x(t), y(t)",
         "Superficie 3D: z = f(x,y)",
         "Campo direccional: y' = f(x,y)",
         "Retrato de fase: x' = P(x,y), y' = Q(x,y)",
@@ -124,6 +125,78 @@ try:
             st.write("Expresión interpretada:")
             st.latex(str(expression))
 
+            if parameter_values:
+                st.write("Parámetros actuales:")
+                st.json(parameter_values)
+
+    elif mode == "Curva paramétrica 2D: x(t), y(t)":
+        st.sidebar.header("Curva paramétrica 2D")
+
+        expression_x_text = st.sidebar.text_input(
+            "x(t)",
+            value="A*sin(a*t + d)",
+        )
+
+        expression_y_text = st.sidebar.text_input(
+            "y(t)",
+            value="B*sin(b*t)",
+        )
+
+        t_min = st.sidebar.number_input(
+            "t mínimo",
+            value=0.0,
+        )
+
+        t_max = st.sidebar.number_input(
+            "t máximo",
+            value=20.0,
+        )
+
+        points = st.sidebar.slider(
+            "Resolución",
+            min_value=200,
+            max_value=8000,
+            value=2000,
+            step=100,
+        )
+
+        if t_min >= t_max:
+            st.error("El valor mínimo de t debe ser menor que el valor máximo de t.")
+            st.stop()
+
+        expression_x = parse_math_expression(expression_x_text)
+        expression_y = parse_math_expression(expression_y_text)
+
+        parameter_values = render_parameter_sliders([expression_x, expression_y])
+
+        t_values, x_values, y_values = evaluate_parametric_2d(
+            expression_x=expression_x,
+            expression_y=expression_y,
+            t_min=t_min,
+            t_max=t_max,
+            points=points,
+            parameter_values=parameter_values,
+        )
+
+        fig = create_parametric_2d_plot(
+            t_values=t_values,
+            x_values=x_values,
+            y_values=y_values,
+            x_expression_text=expression_x_text,
+            y_expression_text=expression_y_text,
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+        with st.expander("Información matemática"):
+            st.write("Curva paramétrica interpretada:")
+            st.latex("x(t) = " + str(expression_x))
+            st.latex("y(t) = " + str(expression_y))
+
+            if parameter_values:
+                st.write("Parámetros actuales:")
+                st.json(parameter_values)
+
     elif mode == "Superficie 3D: z = f(x,y)":
         st.sidebar.header("Configuración 3D")
 
@@ -132,10 +205,25 @@ try:
             value="sin(x**2 + y**2)",
         )
 
-        x_min = st.sidebar.number_input("x mínimo", value=-5.0)
-        x_max = st.sidebar.number_input("x máximo", value=5.0)
-        y_min = st.sidebar.number_input("y mínimo", value=-5.0)
-        y_max = st.sidebar.number_input("y máximo", value=5.0)
+        x_min = st.sidebar.number_input(
+            "x mínimo",
+            value=-5.0,
+        )
+
+        x_max = st.sidebar.number_input(
+            "x máximo",
+            value=5.0,
+        )
+
+        y_min = st.sidebar.number_input(
+            "y mínimo",
+            value=-5.0,
+        )
+
+        y_max = st.sidebar.number_input(
+            "y máximo",
+            value=5.0,
+        )
 
         points = st.sidebar.slider(
             "Resolución de malla",
@@ -175,6 +263,10 @@ try:
             st.write("Superficie interpretada:")
             st.latex("z = " + str(expression))
 
+            if parameter_values:
+                st.write("Parámetros actuales:")
+                st.json(parameter_values)
+
     elif mode == "Campo direccional: y' = f(x,y)":
         st.sidebar.header("Campo direccional")
 
@@ -183,10 +275,25 @@ try:
             value="x - y",
         )
 
-        x_min = st.sidebar.number_input("x mínimo", value=-5.0)
-        x_max = st.sidebar.number_input("x máximo", value=5.0)
-        y_min = st.sidebar.number_input("y mínimo", value=-5.0)
-        y_max = st.sidebar.number_input("y máximo", value=5.0)
+        x_min = st.sidebar.number_input(
+            "x mínimo",
+            value=-5.0,
+        )
+
+        x_max = st.sidebar.number_input(
+            "x máximo",
+            value=5.0,
+        )
+
+        y_min = st.sidebar.number_input(
+            "y mínimo",
+            value=-5.0,
+        )
+
+        y_max = st.sidebar.number_input(
+            "y máximo",
+            value=5.0,
+        )
 
         points = st.sidebar.slider(
             "Cantidad de flechas",
@@ -231,6 +338,10 @@ try:
             st.write("Campo direccional interpretado:")
             st.latex("y' = " + str(expression))
 
+            if parameter_values:
+                st.write("Parámetros actuales:")
+                st.json(parameter_values)
+
     elif mode == "Retrato de fase: x' = P(x,y), y' = Q(x,y)":
         st.sidebar.header("Retrato de fase")
 
@@ -244,10 +355,25 @@ try:
             value="-x",
         )
 
-        x_min = st.sidebar.number_input("x mínimo", value=-5.0)
-        x_max = st.sidebar.number_input("x máximo", value=5.0)
-        y_min = st.sidebar.number_input("y mínimo", value=-5.0)
-        y_max = st.sidebar.number_input("y máximo", value=5.0)
+        x_min = st.sidebar.number_input(
+            "x mínimo",
+            value=-5.0,
+        )
+
+        x_max = st.sidebar.number_input(
+            "x máximo",
+            value=5.0,
+        )
+
+        y_min = st.sidebar.number_input(
+            "y mínimo",
+            value=-5.0,
+        )
+
+        y_max = st.sidebar.number_input(
+            "y máximo",
+            value=5.0,
+        )
 
         points = st.sidebar.slider(
             "Cantidad de flechas",
@@ -291,6 +417,10 @@ try:
             st.write("Sistema dinámico interpretado:")
             st.latex("x' = " + str(expression_p))
             st.latex("y' = " + str(expression_q))
+
+            if parameter_values:
+                st.write("Parámetros actuales:")
+                st.json(parameter_values)
 
 except Exception as error:
     st.error("No se pudo generar la visualización.")
