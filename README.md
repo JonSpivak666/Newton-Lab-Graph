@@ -216,21 +216,10 @@ Newton-Lab-Graph/
 - [ ] Campos Vectoriales 3D
 - [ ] Curvas de Nivel
 - [ ] Superficies Implícitas
-- [ ] Exportación PNG
 - [ ] Exportación HTML
 - [ ] Temas visuales personalizados
 
-### Machine Learning Numerical Lab
 
-Futuras versiones incorporarán:
-
-- Aproximación de funciones mediante redes neuronales
-- Métodos numéricos basados en Machine Learning
-- Physics-Informed Neural Networks (PINNs)
-- Deep Learning para ecuaciones diferenciales
-- Modelado científico asistido por IA
-
----
 
 ## Autor
 
