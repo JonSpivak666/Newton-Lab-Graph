@@ -1,0 +1,89 @@
+import numpy as np
+import sympy as sp
+
+
+def build_numeric_function(expression, variable_name="x", parameter_values=None):
+    if parameter_values is None:
+        parameter_values = {}
+
+    variable = sp.Symbol(variable_name)
+    substituted_expression = expression.subs(parameter_values)
+    numeric_function = sp.lambdify(variable, substituted_expression, modules=["numpy"])
+
+    return numeric_function
+
+
+def evaluate_2d_function(expression, x_min, x_max, points, parameter_values=None):
+    x_values = np.linspace(x_min, x_max, points)
+
+    numeric_function = build_numeric_function(
+        expression=expression,
+        variable_name="x",
+        parameter_values=parameter_values,
+    )
+
+    y_values = numeric_function(x_values)
+
+    if np.isscalar(y_values):
+        y_values = np.full_like(x_values, y_values, dtype=float)
+
+    return x_values, y_values
+
+
+def evaluate_surface_3d(expression, x_min, x_max, y_min, y_max, points, parameter_values=None):
+    if parameter_values is None:
+        parameter_values = {}
+
+    x = sp.Symbol("x")
+    y = sp.Symbol("y")
+
+    x_values = np.linspace(x_min, x_max, points)
+    y_values = np.linspace(y_min, y_max, points)
+
+    X, Y = np.meshgrid(x_values, y_values)
+
+    substituted_expression = expression.subs(parameter_values)
+    numeric_function = sp.lambdify((x, y), substituted_expression, modules=["numpy"])
+
+    Z = numeric_function(X, Y)
+
+    if np.isscalar(Z):
+        Z = np.full_like(X, Z, dtype=float)
+
+    return X, Y, Z
+
+
+def evaluate_vector_field(expression_u, expression_v, x_min, x_max, y_min, y_max, points, parameter_values=None):
+    if parameter_values is None:
+        parameter_values = {}
+
+    x = sp.Symbol("x")
+    y = sp.Symbol("y")
+
+    x_values = np.linspace(x_min, x_max, points)
+    y_values = np.linspace(y_min, y_max, points)
+
+    X, Y = np.meshgrid(x_values, y_values)
+
+    expression_u = expression_u.subs(parameter_values)
+    expression_v = expression_v.subs(parameter_values)
+
+    function_u = sp.lambdify((x, y), expression_u, modules=["numpy"])
+    function_v = sp.lambdify((x, y), expression_v, modules=["numpy"])
+
+    U = function_u(X, Y)
+    V = function_v(X, Y)
+
+    if np.isscalar(U):
+        U = np.full_like(X, U, dtype=float)
+
+    if np.isscalar(V):
+        V = np.full_like(Y, V, dtype=float)
+
+    magnitude = np.sqrt(U**2 + V**2)
+    magnitude[magnitude == 0] = 1
+
+    U_normalized = U / magnitude
+    V_normalized = V / magnitude
+
+    return X, Y, U_normalized, V_normalized
