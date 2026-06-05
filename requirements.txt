@@ -3,3 +3,5 @@ sympy
 numpy
 plotly
 pandas
+kaleido
+imageio
